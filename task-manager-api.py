@@ -135,7 +135,7 @@ def delete_user_task(user_id: int, task_id: int, session: SessionDep):
   session.commit()
   session.refresh(task)
 
-  return {"message": f"Task s{task_id} has been unassigned."}
+  return {"message": f"Task {task_id} has been unassigned."}
 
 @app.get("/task-manager-api/users/{user_id}", response_model=UserResponse)
 def get_user(user_id: int, session: SessionDep):
