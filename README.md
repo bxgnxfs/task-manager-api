@@ -32,6 +32,8 @@ The project implements a one-to-many relationship between Users and Tasks.
 - A task can belong to one user.
 - The `user_id` column in the `tasks` table is a foreign key referencing `users.id`.
 - The `user_id` column is nullable, allowing existing tasks to remain unassigned.
+- Tasks can be assigned to users after creation. 
+- Removing an assigned task only removes its association with the user, leaving the task record intact in the database.
 
 ### User Endpoints
 
@@ -40,3 +42,5 @@ The project implements a one-to-many relationship between Users and Tasks.
 | POST | `/task-manager-api/users` | Create a user |
 | POST | `/task-manager-api/users/{user_id}/tasks` | Create a task for a user |
 | GET | `/task-manager-api/users/{user_id}` | Retrieve a user and their tasks |
+| POST | `/task-manager-api/users/{user_id}/tasks/{task_id}` | Assign an existing task to a user |
+| DELETE | `/task-manager-api/users/{user_id}/tasks/{task_id}` | Remove a task from a user's tasklist without deleting it |
