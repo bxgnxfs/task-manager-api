@@ -95,6 +95,48 @@ def create_user_task(new_task: CreateTask, user_id: int, session: SessionDep):
 
   return task
 
+@app.post("/task-manager-api/users/{user_id}/tasks/{task_id}", response_model=TaskCreatedResponse)
+def add_existing_task_to_user_tasks(user_id: int, task_id: int, session: SessionDep):
+  user = session.get(User, user_id)
+
+  if not user:
+    raise HTTPException(status_code=404, detail="No user found with that ID.")
+
+  
+  task = session.get(Task, task_id)
+
+  if not task:
+    raise HTTPException(status_code=404, detail="No task found with that ID.")
+
+  if task.user_id is not None:
+    raise HTTPException(status_code=409, detail="This task is already assigned to a user.")
+
+  task.user_id = user_id
+
+  session.commit()
+  session.refresh(task)
+
+  return {"message": f"Task {task_id} assigned to user {user_id} successfully."}
+
+@app.delete("/task-manager-api/users/{user_id}/tasks/{task_id}", response_model=TaskCreatedResponse)
+def delete_user_task(user_id: int, task_id: int, session: SessionDep):
+  user = session.get(User, user_id)
+
+  if not user:
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No user found with that ID.")
+
+  task = session.get(Task, task_id)
+
+  if not task:
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No task found with that ID.")
+
+  task.user_id = None
+
+  session.commit()
+  session.refresh(task)
+
+  return {"message": f"Task s{task_id} has been unassigned."}
+
 @app.get("/task-manager-api/users/{user_id}", response_model=UserResponse)
 def get_user(user_id: int, session: SessionDep):
   user = session.get(User, user_id)
